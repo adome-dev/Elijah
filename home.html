@@ -1,0 +1,132 @@
+
+{% extends "base.html" %}
+
+{% block title %}Shop phones | Adome Phone Shop{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <div>
+        <span class="pill">WELCOME TO ADOME</span>
+
+        <h1>Find the phone<br>that fits your life.</h1>
+
+        <p>
+            Explore popular smartphones, compare prices
+            and place your order online.
+        </p>
+
+        <a class="btn light" href="#products">
+            Shop phones
+        </a>
+    </div>
+
+    <div class="hero-art">📱</div>
+</section>
+
+<div class="section-head" id="products">
+    <h2>Our phones</h2>
+    <span class="muted small">
+        {{ products|length }} products found
+    </span>
+</div>
+
+<form class="filters" method="get">
+
+    <input
+        name="q"
+        placeholder="Search phones..."
+        value="{{ search }}"
+    >
+
+    <select name="category">
+        <option value="">All categories</option>
+
+        {% for c in categories %}
+        <option
+            value="{{ c.category }}"
+            {% if selected_category==c.category %}selected{% endif %}
+        >
+            {{ c.category }}
+        </option>
+        {% endfor %}
+    </select>
+
+    <button>Search</button>
+
+    <a class="btn outline" href="{{ url_for('home') }}">
+        Clear
+    </a>
+
+</form>
+
+{% if products %}
+
+<div class="grid">
+
+    {% for p in products %}
+
+    <article class="product">
+
+        <img
+            src="{{ p.image_url or 'https://placehold.co/600x400?text=Phone' }}"
+            alt="{{ p.name }}"
+            onerror="this.src='https://placehold.co/600x400?text=Phone'"
+        >
+
+        <div class="product-body">
+
+            <span class="pill">{{ p.category }}</span>
+
+            <h3>{{ p.name }}</h3>
+
+            <p class="muted small">
+                {{ p.description }}
+            </p>
+
+            <div class="price">
+                KSh {{ "{:,}".format(p.price) }}
+            </div>
+
+            <div class="product-actions">
+
+                <span class="muted small">
+                    {{ p.stock }} in stock
+                </span>
+
+                <form
+                    method="post"
+                    action="{{ url_for('add_to_cart', product_id=p.id) }}"
+                >
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <button {% if p.stock<1 %}disabled{% endif %}>
+                        Add to cart
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </article>
+
+    {% endfor %}
+
+</div>
+
+{% else %}
+
+<div class="empty">
+    No phones match your search.
+</div>
+
+{% endif %}
+
+{% endblock %}
